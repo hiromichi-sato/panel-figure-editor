@@ -1,0 +1,6 @@
+.qa/
+node_modules/
+*.panel
+*.log
+.DS_Store
+Thumbs.db

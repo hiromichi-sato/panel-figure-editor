@@ -1,0 +1,7 @@
+dialog{width:min(760px,95vw);border:1px solid #d8e4df;border-radius:12px;padding:24px;box-shadow:0 18px 80px #102f3c40;color:#243b42}dialog::backdrop{background:#162f3b88}.crop-heading{display:flex;justify-content:space-between;align-items:center}#cropCanvas{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;background:#edf1ef;touch-action:none;cursor:move}.crop-controls{margin-top:18px}.crop-controls input[type=range]{padding:0;accent-color:#197b67}.crop-controls output{float:right}.crop-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#cropAll,#editCrop{width:100%;margin-top:8px}
+
+.crop-boundary{font-size:11px;color:#416b5f;background:#edf6f1;border-radius:5px;padding:9px 12px;line-height:1.7;margin:8px 0 16px}
+
+#outputCanvas{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#e1e5e4 0% 25%,white 0% 50%) 0/16px 16px}#outputInfo{font-size:11px;color:#57746b}#editOutput{width:100%;margin-bottom:18px}
+
+#textCanvas{display:block;width:100%;height:auto;max-height:40vh;object-fit:contain;cursor:crosshair;background:#edf1ef;touch-action:none}textarea{display:block;width:100%;margin-top:7px;padding:9px;border:1px solid #dbe3e5;border-radius:5px;font:inherit;resize:vertical}#textDialog{max-height:92vh;overflow:auto}

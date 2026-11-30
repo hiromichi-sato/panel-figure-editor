@@ -1,0 +1,36 @@
+const {chromium}=require('./.qa/node_modules/playwright');
+const assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+ const page=await browser.newPage({viewport:{width:1400,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(require('node:url').pathToFileURL(require('node:path').resolve('index.html')).href);await page.click('#demo');await page.waitForFunction(()=>panels.length===4);
+ assert(await page.locator('#windowsFonts option').count()>100);
+ await page.fill('#font','Yu Mincho');
+ await page.click('#editText');await page.fill('#overlayFont','Meiryo');await page.fill('#textContent','Control\n試験');await page.selectOption('#textScope','all');
+ const point=await page.evaluate(()=>{const c=document.getElementById('textCanvas'),b=c.getBoundingClientRect(),f=Math.min(b.width/c.width,b.height/c.height);return{x:b.left+(b.width-c.width*f)/2+c.width*f*.3,y:b.top+(b.height-c.height*f)/2+c.height*f*.3}});await page.mouse.click(point.x,point.y);await page.click('#applyText');
+ assert(await page.evaluate(()=>panels.every(p=>p.texts.length===1&&p.texts[0].text==='Control\n試験'&&Math.abs(p.texts[0].x-.3)<.01)));
+ await page.selectOption('#textScope','single');await page.fill('#textContent','Only first');await page.click('#applyText');
+ assert(await page.evaluate(()=>panels[0].texts[0].text==='Only first'&&panels[1].texts[0].text==='Control\n試験'));
+ await page.selectOption('#existingText','');await page.fill('#textContent','Row only');await page.selectOption('#textScope','row');await page.click('#applyText');
+ assert.deepEqual(await page.evaluate(()=>panels.map(p=>p.texts.length)),[2,2,1,1]);
+ await page.click('#deleteText');assert.deepEqual(await page.evaluate(()=>panels.map(p=>p.texts.length)),[1,1,1,1]);
+ await page.click('#closeText');
+ const downloadEvent=page.waitForEvent('download');await page.click('#saveProject');const downloaded=await downloadEvent;const file=await downloaded.path();
+ await page.evaluate(()=>{panels[0].texts=[]});await page.locator('#projectFile').setInputFiles(file);await page.waitForFunction(()=>panels[0]?.texts?.[0]?.text==='Only first');
+ assert.equal(await page.inputValue('#font'),'Yu Mincho');
+ assert.equal(await page.evaluate(()=>panels[0].texts[0].font),'Meiryo');
+ // Confirm annotations are actually drawn into the export canvas.
+ const drawn=await page.evaluate(()=>{const out=document.createElement('canvas'),c=out.getContext('2d'),calls=[],orig=c.fillText.bind(c);c.fillText=(...args)=>{calls.push(args[0]);orig(...args)};const s=settings();drawBase(out,s,layout(s),false);return calls});
+ assert(drawn.includes('Only first'));assert(drawn.includes('Control'));assert(drawn.includes('試験'));
+ await page.click('#editText');await page.selectOption('#existingText',await page.evaluate(()=>panels[0].texts[0].id));assert.equal(await page.inputValue('#textContent'),'Only first');
+ await page.selectOption('#textPlacement','center');
+ assert.equal(await page.inputValue('#overlayX'),'50.00');assert.equal(await page.inputValue('#overlayY'),'50.00');
+ assert.equal(await page.inputValue('#overlayAlign'),'center');assert.equal(await page.inputValue('#overlayVertical'),'middle');
+ await page.locator('#overlayBackground').check();await page.selectOption('#textPlacement','outsideBottom');
+ assert.equal(await page.inputValue('#padBottom'),'8');assert(Number(await page.inputValue('#overlayY'))>100);
+ await page.selectOption('#textScope','all');await page.click('#applyText');
+ assert(await page.evaluate(()=>panels.every(p=>p.texts[0].bg&&p.texts[0].vertical==='middle'&&p.texts[0].y>1)));
+ const exterior=await page.evaluate(()=>{const s=settings(),l=layout(s),g=panelGeometry(l,0),out=document.createElement('canvas');drawBase(out,s,l,false);const pixel=out.getContext('2d').getImageData(Math.floor(g.x+2),Math.floor(g.iy+g.h+l.pb-3),1,1).data;return{padding:l.pb,pixel:Array.from(pixel),native:l.native}});
+ assert(exterior.padding>0);assert(exterior.native);assert.deepEqual(exterior.pixel,[255,255,255,255]);
+ await page.click('#closeText');
+ assert.deepEqual(errors,[]);console.log('PASS: click positioning, all/row/single scopes, multiline, update/delete, project save/load, export canvas drawing.');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
