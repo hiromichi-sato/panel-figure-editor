@@ -4,7 +4,28 @@
 
 ## 起動
 
-`index.html` をブラウザーで開いてください。Windowsでは `起動.bat` をダブルクリックすることもできます。
+Gitと現在のChrome・Edge・Firefoxなどのブラウザーがあれば使えます。Node.js・Python・npm install・ビルド・ローカルサーバーは不要です。
+
+```sh
+git clone https://github.com/hiromichi-sato/panel-figure-editor.git
+cd panel-figure-editor
+```
+
+cloneしたフォルダーの `index.html` をブラウザーで開いてください。Windowsでは `start.bat` をダブルクリックするか、次を実行できます。
+
+```bat
+.\start.bat
+```
+
+macOSでは `open index.html`、Linuxのデスクトップ環境では `xdg-open index.html` でも起動できます。起動後は「サンプルを試す」で編集・PNG出力を確認できます。画像と設定はこのブラウザー内で処理されます。保存には「プロジェクト保存」を使ってください。
+
+Windowsでインストール済みフォント一覧も更新したい場合は、従来の `起動.bat` を使用してください。通常の起動は `start.bat` だけで可能です。
+
+更新する場合は、プロジェクトを保存してアプリを閉じてから実行し、ブラウザーを再読み込みしてください。
+
+```sh
+git pull --ff-only
+```
 
 ## 使い方
 
